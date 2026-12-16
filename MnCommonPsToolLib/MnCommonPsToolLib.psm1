@@ -11,7 +11,7 @@
 #   It also supports fixing usual problems, supports tracing information and it makes the
 #   behaviour compatible for use with powershell.exe and powershell_ise.exe.
 #   It is splitted in a multiplatform compatible part for Win/Linux/OSX and a part which runs only on Windows.
-#   Some functions depends on low level tools as curl, git, svn, wget2, and 7z,
+#   Some functions depends on low level tools as curl, git, svn, wget2 and 7z,
 #   for which its executables are required to be available via environment path variable.
 #
 # Recommendations and notes about common approaches of this library:
@@ -499,8 +499,7 @@ function DateTimeFromStringOrDateTimeValue    ( [Object] $v ){ # Used for exampl
                                                 return [DateTime] $(switch($v.GetType().FullName){
                                                   "System.DateTime" { $v; }
                                                   "System.String"   { if( $v.EndsWith("Z") ){ $v = (StringRemoveRightNr $v 1)+"+0000"; } DateTimeFromStringIso $v; }
-                                                  default           { throw [Exception] "Expected type String or DateTime instead of $($v.GetType().FullName) for value: $v"; }
-                                                }); }
+                                                  default           { throw [Exception] "Expected type String or DateTime instead of $($v.GetType().FullName) for value: $v"; } }); }
 function ByteArraysAreEqual                   ( [Byte[]] $a1, [Byte[]] $a2 ){ if( $a1.LongLength -ne $a2.LongLength ){ return [Boolean] $false; }
                                                 for( [Int64] $i = 0; $i -lt $a1.LongLength; $i++ ){ if( $a1[$i] -ne $a2[$i] ){ return [Boolean] $false; } } return [Boolean] $true; }
 function ArrayIsNullOrEmpty                   ( [Object[]] $a ){ return [Boolean] ($null -eq $a -or $a.Count -eq 0); }
@@ -514,8 +513,7 @@ Function ConsoleSetPos                        ( [Int32] $x, [Int32] $y ){ # if c
                                                 if( $hd -ne 0 ){ # is 0 for ubuntu-consoles
                                                   [Object] $t = [Window]::GetWindowRect($hd,[ref]$r);
                                                   [Int32] $w = $r.Right - $r.Left; [Int32] $h = $r.Bottom - $r.Top;
-                                                  If( $t ){ [Window]::MoveWindow($hd, $x, $y, $w, $h, $true) | Out-Null; }
-                                                } }
+                                                  If( $t ){ [Window]::MoveWindow($hd, $x, $y, $w, $h, $true) | Out-Null; } } }
 function ConsoleSetGuiProperties              ( [Int32] $width = 150, [Int32] $height = 48 ){ # set standard sizes and colors (defaults are based on HD with 125% zoom). It is performed only once per shell.
                                                 [Int32] $bufSizeWidth = 300;
                                                 Write-Progress -Activity " " -Status " " -Completed; # clear any open progress bar.
@@ -776,8 +774,7 @@ function StreamToTableString                  ( [String[]] $propertyNames = @() 
                                                 if( $arr.Count -gt 0 -and $arr[0] -is [String] ){
                                                   $arr = $arr | ForEach-Object { [PSCustomObject]@{ Value = $_ } };
                                                 }
-                                                $arr | Format-Table -Wrap -Force -AutoSize $propertyNames | StreamToStringDelEmptyLeadAndTrLines;
-                                                }
+                                                $arr | Format-Table -Wrap -Force -AutoSize $propertyNames | StreamToStringDelEmptyLeadAndTrLines; }
 function StreamFromCsvStrings                 ( [Char] $delimiter = ',' ){ $input | ConvertFrom-Csv -Delimiter $delimiter; }
 function StreamToCsvFile                      ( [String] $file, [Boolean] $overwrite = $false, [String] $encoding = "UTF8BOM", [Boolean] $forceLf = $false ){
                                                 # Option forceLf: Writes LF and not CRLF.
@@ -809,8 +806,7 @@ function StreamToFile                         ( [String] $file, [Boolean] $overw
                                                   return;
                                                 }
                                                 if( (ProcessIsLesserEqualPs5) -and $encoding -eq "UTF8BOM" ){ $encoding = "UTF8"; }
-                                                $input | Out-File -Force -Encoding $encoding -LiteralPath $file -NoClobber:$(-not $overwrite) -Append:$doAppend; # Appends on each line an OS dependent nl.
-                                                }
+                                                $input | Out-File -Force -Encoding $encoding -LiteralPath $file -NoClobber:$(-not $overwrite) -Append:$doAppend; } # Appends on each line an OS dependent nl.
 function OsPsVersion                          (){ return [String] (""+$Host.Version.Major+"."+$Host.Version.Minor); } # alternative: $PSVersionTable.PSVersion.Major
 function OsIsWindows                          (){ return [Boolean] ([System.Environment]::OSVersion.Platform -eq "Win32NT"); }
                                                 # Example: Win10Pro: Version="10.0.19044.0"
@@ -912,8 +908,7 @@ function ProcessRestartInElevatedAdminMode    ( [String] $reason = "" ){
                                                     & sudo (StringCommandLineToArray $cmd);
                                                   }
                                                   [Environment]::Exit("0"); # Note: 'Exit 0;' would only leave the last '. mycommand' statement.
-                                                  throw [Exception] "Exit done, but it did not work, so it throws now an exception.";
-                                                } }
+                                                  throw [Exception] "Exit done, but it did not work, so it throws now an exception."; } }
 function ProcessFindExecutableInPath          ( [String] $exec ){
                                                 # Return full path or empty if not found. Extensions as .exe are optional.
                                                 # Note: if an alias with the same name is defined then Get-Command returns the alias.
@@ -1137,9 +1132,9 @@ function ProcessEnvVarList                    (){
                                                 $envVarProc.Keys | Sort-Object | ForEach-Object{ OutProgress "`"PROCESS`",`"$($_.PadRight(32))`",`"$($envVarProc[$_])`""; }
                                                 $envVarUser.Keys | Sort-Object | ForEach-Object{ OutProgress "`"USER   `",`"$($_.PadRight(32))`",`"$($envVarUser[$_])`""; }
                                                 $envVarMach.Keys | Sort-Object | ForEach-Object{ OutProgress "`"MACHINE`",`"$($_.PadRight(32))`",`"$($envVarMach[$_])`""; } }
-function ProcessPathVarStringToUnifiedArray   ( [String] $pathVarString ){
+function ProcessPathVarStringToUnifiedArray   ( [String] $pathVarString ){ # removed duplicates, not changes order
                                                 return [String[]] (@()+(StringSplitToArray (OsPathSeparator) $pathVarString $true |
-                                                  Where-Object{$null -ne $_} | ForEach-Object{ FsEntryMakeTrailingDirSep $_ })); }
+                                                  Where-Object{$null -ne $_} | ForEach-Object{ FsEntryMakeTrailingDirSep $_ } | Select-Object -Unique)); };
 function ProcessRefreshEnvVars                ( [Boolean] $traceCmd = $true ){ # Use this after an installer did change environment variables for example by extending the PATH.
                                                 if( $traceCmd ){ OutProgress "ProcessRefreshEnvVars"; }
                                                 [Hashtable] $envVarUser = [Hashtable]::new([System.Environment]::GetEnvironmentVariables([System.EnvironmentVariableTarget]::User   ),[StringComparer]::InvariantCultureIgnoreCase);
@@ -1178,8 +1173,7 @@ function ProcessRefreshEnvVars                ( [Boolean] $traceCmd = $true ){ #
                                                   if( $_ -ne "USERNAME" -and # we not set USERNAME because from machine scope we got SYSTEM.
                                                     "$($envVarProc[$_])" -ne "$val" ){
                                                     ProcessEnvVarSet $_ $val -traceCmd:$traceCmd;
-                                                  }else{ OutVerbose "ProcessRefreshEnvVars AreEqual $_ $val"; }
-                                                } }
+                                                  }else{ OutVerbose "ProcessRefreshEnvVars AreEqual $_ $val"; } } }
 function ProcessRemoveAllAlias                ( [String[]] $excludeAliasNames = @(), [Boolean] $doTrace = $false ){
                                                 # Remove all existing aliases on any levels (local, script, private, and global).
                                                 # We recommend to exclude the followings: @("cd","cat","clear","echo","dir","cp","mv","popd","pushd","rm","rmdir").
@@ -1234,8 +1228,7 @@ function FsEntryGetAbsolutePath               ( [String] $fsEntry ){ # Works wit
                                                   try{ return [String] [IO.Path]::GetFullPath($fsEntry);
                                                   }catch{
                                                     # maybe this is not working for psdrives. Solve this if it occurrs.
-                                                    throw [Exception] "[IO.Path]::GetFullPath(`"$fsEntry`") failed because $($_.Exception.Message)";
-                                                  } } }
+                                                    throw [Exception] "[IO.Path]::GetFullPath(`"$fsEntry`") failed because $($_.Exception.Message)"; } } }
 function FsEntryGetUncShare                   ( [String] $fsEntry ){ # return "\\host\sharename\" of a given unc path, return empty string if fs entry is not an unc path
                                                 try{ [System.Uri] $u = (New-Object System.Uri -ArgumentList $fsEntry);
                                                   if( $u.IsUnc -and $u.Segments.Count -ge 2 -and $u.Segments[0] -eq "/" ){
@@ -1312,8 +1305,7 @@ function FsEntrySort                          { # Sorts a list of file system en
                                                         $key.Add($typeFlag);
                                                         $key.Add($name);
                                                     };
-                                                    ,$key.ToArray();
-                                                  })); } }
+                                                    ,$key.ToArray(); })); } }
 function FsEntryGetFileNameWithoutExt         ( [String] $fsEntry ){ # Example: "MyFileName"
                                                 return [String] [System.IO.Path]::GetFileNameWithoutExtension((FsEntryRemoveTrailingDirSep $fsEntry)); }
 function FsEntryGetFileName                   ( [String] $fsEntry ){ # Example: "MyFileName.txt"
@@ -1479,8 +1471,7 @@ function FsEntryMoveByPatternToDir            ( [String] $dirAndFsEntryPattern, 
                                                   Where-Object{$null -ne $_} | Sort-Object |
                                                   ForEach-Object{
                                                     if( $traceCmd ){ OutProgress "  MoveFsEntry: `"$_`""; };
-                                                    Move-Item -Force -Path $_ -Destination $targetDir;
-                                                  }; }
+                                                    Move-Item -Force -Path $_ -Destination $targetDir; }; }
 function FsEntryCopyByPatternByOverwrite      ( [String] $dirAndFsEntryPattern, [String] $targetDir, [Boolean] $continueOnErr = $false ){
                                                 $targetDir = FsEntryGetAbsolutePath $targetDir;
                                                 OutProgress "FsEntryCopyByPatternByOverwrite `"$dirAndFsEntryPattern`" to `"$targetDir`" continueOnErr=$continueOnErr";
@@ -1508,8 +1499,7 @@ function FsEntryAclSetInheritance             ( [String] $fsEntry ){
                                                 if( $acl.AreAccessRulesProtected ){
                                                   [Boolean] $isProtected = $false; [Boolean] $preserveInheritance = $true;
                                                   $acl.SetAccessRuleProtection($isProtected,$preserveInheritance);
-                                                  Set-Acl -AclObject $acl -Path (FsEntryEsc $fsEntry);
-                                                } }
+                                                  Set-Acl -AclObject $acl -Path (FsEntryEsc $fsEntry); } }
 function FsEntryAclRuleWrite                  ( [String] $modeSetAddOrDel, [String] $fsEntry, [System.Security.AccessControl.FileSystemAccessRule] $rule, [Boolean] $recursive = $false ){
                                                 # $modeSetAddOrDel = "Set", "Add", "Del".
                                                 $fsEntry = FsEntryGetAbsolutePath $fsEntry;
@@ -1522,8 +1512,7 @@ function FsEntryAclRuleWrite                  ( [String] $modeSetAddOrDel, [Stri
                                                 Set-Acl -Path (FsEntryEsc $fsEntry) -AclObject $acl; # Set-Acl does set or add
                                                 if( $recursive -and (FsEntryIsDir $fsEntry) ){
                                                   FsEntryListAsStringArray "$fsEntry/*" $false | Where-Object{$null -ne $_} |
-                                                    ForEach-Object{ FsEntryAclRuleWrite $modeSetAddOrDel $_ $rule $true };
-                                                } }
+                                                    ForEach-Object{ FsEntryAclRuleWrite $modeSetAddOrDel $_ $rule $true }; } }
 function FsEntryTrySetOwner                   ( [String] $fsEntry, [System.Security.Principal.IdentityReference] $account, [Boolean] $recursive = $false ){
                                                 # usually account is (PrivGetUserCurrent) or (PrivGetGroupAdministrators);
                                                 # if the entry itself cannot be set then you should try to set on its parent the fullcontrol.
@@ -1556,8 +1545,7 @@ function FsEntryTrySetOwner                   ( [String] $fsEntry, [System.Secur
                                                       ForEach-Object{ FsEntryTrySetOwner $_ $account $true };
                                                   }
                                                 }catch{ # Example: "Attempted to perform an unauthorized operation."
-                                                  OutProgress "Note: Ignoring FsEntryTrySetOwner(`"$fsEntry`",$account) failed because $($_.Exception.Message)"; $error.clear();
-                                                } }
+                                                  OutProgress "Note: Ignoring FsEntryTrySetOwner(`"$fsEntry`",$account) failed because $($_.Exception.Message)"; $error.clear(); } }
 function FsEntryTrySetOwnerAndAclsIfNotSet    ( [String] $fsEntry, [System.Security.Principal.IdentityReference] $account, [Boolean] $recursive = $false ){
                                                 # usually account is (PrivGetGroupAdministrators)
                                                 try{
@@ -1575,9 +1563,7 @@ function FsEntryTrySetOwnerAndAclsIfNotSet    ( [String] $fsEntry, [System.Secur
                                                     FsEntryListAsStringArray "$fsEntry/*" $false | Where-Object{$null -ne $_} |
                                                       ForEach-Object{ FsEntryTrySetOwnerAndAclsIfNotSet $_ $account $true };
                                                   }
-                                                }catch{
-                                                  OutProgress "Note: FsEntryTrySetOwnerAndAclsIfNotSet(`"$fsEntry`",$account,$recursive) failed because $($_.Exception.Message)"; $error.clear();
-                                                } }
+                                                }catch{ OutProgress "Note: FsEntryTrySetOwnerAndAclsIfNotSet(`"$fsEntry`",$account,$recursive) failed because $($_.Exception.Message)"; $error.clear(); } }
 function FsEntryTryForceRenaming              ( [String] $fsEntry, [String] $extension ){
                                                 $fsEntry = FsEntryGetAbsolutePath $fsEntry;
                                                 if( FsEntryExists $fsEntry ){
@@ -1599,9 +1585,7 @@ function FsEntryTryForceRenaming              ( [String] $fsEntry, [String] $ext
                                                       }
                                                       FsEntryAclRuleWrite "Set" $fsEntry $rule;
                                                       FsEntryRename $fsEntry $newFileName;
-                                                    }catch{
-                                                      OutWarning "Warning: Ignoring FsEntryRename($fsEntry,$newFileName) failed because $($_.Exception.Message)"; $error.clear();
-                                                    } } } }
+                                                    }catch{ OutWarning "Warning: Ignoring FsEntryRename($fsEntry,$newFileName) failed because $($_.Exception.Message)"; $error.clear(); } } } }
 function FsEntryResetTs                       ( [String] $fsEntry, [Boolean] $recursive, [String] $tsInIsoFmt = "2000-01-01 00:00" ){
                                                 # Overwrite LastWriteTime, CreationTime and LastAccessTime. Drive ts cannot be changed and so are ignored. Used for example to anonymize ts.
                                                 [DateTime] $ts = DateTimeFromStringIso $tsInIsoFmt;
@@ -1613,9 +1597,7 @@ function FsEntryResetTs                       ( [String] $fsEntry, [Boolean] $re
                                                   [String] $f = $(FsEntryFsInfoFullNameDirWithTrailDSep $_);
                                                   OutProgress "Set $(DateTimeAsStringIso $ts) of $(DateTimeAsStringIso $_.LastWriteTime) `"$f`"";
                                                   try{ $_.LastWriteTime = $ts; $_.CreationTime = $ts; $_.LastAccessTime = $ts;
-                                                  }catch{
-                                                    OutWarning "Warning: Ignoring SetTs($f) failed because $($_.Exception.Message)"; $error.clear();
-                                                  } }; }
+                                                  }catch{ OutWarning "Warning: Ignoring SetTs($f) failed because $($_.Exception.Message)"; $error.clear(); } }; }
 function FsEntryFindInParents                 ( [String] $fromFsEntry, [String] $searchFsEntryName ){
                                                 # From an fsEntry scan its parent dir upwards to root until a search name has been found.
                                                 # Return full path of found fs entry or empty string if not found.
@@ -1627,8 +1609,7 @@ function FsEntryFindInParents                 ( [String] $fromFsEntry, [String] 
                                                   [String] $e = FsEntryGetAbsolutePath "$p/$searchFsEntryName";
                                                   if( FsEntryExists $e ){ return [String] $e; }
                                                   $d = $p;
-                                                } return [String] ""; # not found
-                                                }
+                                                } return [String] ""; } # not found
 function FsEntryGetSize                       ( [String] $fsEntry ){ # Must exists, works recursive.
                                                 if( FsEntryNotExists $fsEntry ){ throw [Exception] "File system entry not exists: `"$fsEntry`""; }
                                                 [Microsoft.PowerShell.Commands.GenericMeasureInfo] $size = Get-ChildItem -Force -ErrorAction SilentlyContinue -Recurse -LiteralPath $fsEntry |
@@ -1872,8 +1853,7 @@ function FileContentsAreEqual                 ( [String] $f1, [String] $f2, [Boo
                                                       for( [Int64] $i = 0; $i -lt $a1.Length; $i++ ){
                                                         if( $a1[$i] -ne $a2[$i] ){ return [Boolean] $false; } }
                                                     } return [Boolean] $true;
-                                                  }finally{ $fs1.Close(); $fs2.Close(); } }
-                                                }
+                                                  }finally{ $fs1.Close(); $fs2.Close(); } } }
 function FileDelete                           ( [String] $file, [Boolean] $ignoreReadonly = $true, [Boolean] $ignoreAccessDenied = $false, [Boolean] $traceCmd = $true ){
                                                 # for hidden files it is also required to set ignoreReadonly=true.
                                                 # In case the file is used by another process it waits some time between a retries.
@@ -1920,8 +1900,7 @@ function FileSyncContent                      ( [String] $fromFile, [String] $to
                                                   if( $createBackupFile -and (FileExists $toFile) ){
                                                     FileCopy $toFile (FsEntryFindNotExistingVersionedName $toFile ".bck" 9999);
                                                   }
-                                                  FileCopy $fromFile $toFile $true;
-                                                } }
+                                                  FileCopy $fromFile $toFile $true; } }
 function FileGetHexStringOfHash128BitsMd5     ( [String] $srcFile ){ [String] $md = "MD5"; return [String] (get-filehash -Algorithm $md $srcFile).Hash; } # 2008: is broken. Because PSScriptAnalyzer.PSAvoidUsingBrokenHashAlgorithms we put name into a variable.
 function FileGetHexStringOfHash256BitsSha2    ( [String] $srcFile ){ return [String] (get-filehash -Algorithm "SHA256" $srcFile).Hash; } # 2017-11 ps standard is SHA256, available are: SHA1;SHA256;SHA384;SHA512;MACTripleDES;MD5;RIPEMD160
 function FileGetHexStringOfHash512BitsSha2    ( [String] $srcFile ){ return [String] (get-filehash -Algorithm "SHA512" $srcFile).Hash; } # 2017-12: this is our standard for ps
@@ -1936,15 +1915,13 @@ function FileUpdateItsHashSha2FileIfNessessary( [String] $srcFile ){ # srcFile.s
                                                 if( $hashSrc -eq $hashTar ){
                                                   OutProgress "File is up to date, nothing done with `"$hashTarFile`".";
                                                 }else{
-                                                  FileWriteFromString $hashTarFile $hashSrc $false "UTF8";
-                                                } }
+                                                  FileWriteFromString $hashTarFile $hashSrc $false "UTF8"; } }
 function FileFindFirstExisting                ( [String[]] $files ){ foreach( $i in $files ){ if( FileExists $i ) { return [String] (FsEntryGetAbsolutePath $i); } } return [String] ""; }
 function FileCreateIfNotExistsByScript        ( [String] $targetFile, [ScriptBlock] $scriptBlock ){ # Example script block: { param( [String] $f ); FileWriteFromString $f "Hello"; };
                                                 $targetFile = FsEntryGetAbsolutePath $targetFile;
                                                 if( FileNotExists $targetFile ){
                                                   OutProgress "Creating `"$targetFile`" ";
-                                                  & $scriptBlock $targetFile; AssertRcIsOk;
-                                                } }
+                                                  & $scriptBlock $targetFile; AssertRcIsOk; } }
 function PsDriveListAll                       (){
                                                 OutVerbose "List PsDrives";
                                                 return [Object[]] (@()+(Get-PSDrive -PSProvider FileSystem |
@@ -1965,8 +1942,7 @@ function PsDriveCreate                        ( [String] $drive, [String] $mount
                                                   # exc: System.Exception: Mehrfache Verbindungen zu einem Server oder einer freigegebenen Ressource von demselben Benutzer unter Verwendung mehrerer Benutzernamen sind nicht zulässig.
                                                   #      Trennen Sie alle früheren Verbindungen zu dem Server bzw. der freigegebenen Ressource, und versuchen Sie es erneut
                                                   # exc: System.Exception: New-PSDrive(Z,//mycomp/Transfer,) failed because Das angegebene Netzwerkkennwort ist falsch
-                                                  throw [Exception] "New-PSDrive($drive,$mountPoint,$us) failed because $($_.Exception.Message)";
-                                                } }
+                                                  throw [Exception] "New-PSDrive($drive,$mountPoint,$us) failed because $($_.Exception.Message)"; } }
 function CredentialStandardizeUserWithDomain  ( [String] $username ){
                                                 # Allowed username formats as input: "", "user", "user@domain", "@domain\user", "domain\user".
                                                 # Used because for unknown reasons sometimes a username like user@domain does not work, it requires domain\user.
@@ -2054,8 +2030,7 @@ function NetConvertMacToIPv6byEUI64           ( [String] $macAddress ){
                                                 $macBytes[0] = "{0:X2}" -f $firstByte;
                                                 # Insert the fixed FFFE in the middle to form the EUI-64 identifier
                                                 [String[]] $eui64 = $macBytes[0..2] + "ff" + "fe" + $macBytes[3..5];
-                                                return [String] ("fe80::" + ($eui64[0..1] -join '') + ':' + ($eui64[2..3] -join '') + ':' + ($eui64[4..5] -join '') + ':' + ($eui64[6..7] -join ''));
-                                              }
+                                                return [String] ("fe80::" + ($eui64[0..1] -join '') + ':' + ($eui64[2..3] -join '') + ':' + ($eui64[4..5] -join '') + ':' + ($eui64[6..7] -join '')); }
 function NetAdapterGetConnectionStatusName    ( [Int32] $netConnectionStatusNr ){
                                                 return [String] $(switch($netConnectionStatusNr){
                                                   0{"Disconnected"}
@@ -2237,10 +2212,7 @@ function NetDownloadFile                      ( [String] $url, [String] $tarFile
                                                     [Int32] $invokeTimeoutInSec = $timeLeftInSec;
                                                     OutProgress "Invoke-WebRequest -Uri `"$url`" -TimeoutSec $invokeTimeoutInSec; do retry because (usedSec=$usedSec < timeoutInSec=$timeoutInSec) and (httpResponseCode=$httpResponseCode means is worth to retry) and (nrOfRetries=$nrOfRetries < maxNrOfRetries=$maxNrOfRetries).";
                                                     $nrOfRetries++;
-                                                    Start-Sleep -Seconds 1;
-                                                  }
-                                                }
-                                              }
+                                                    Start-Sleep -Seconds 1; } } }
 function NetDownloadFileByCurl                ( [String] $url, [String] $tarFile, [String] $us = "", [String] $pw = "", [Boolean] $ignoreSslCheck = $false,
                                                 [Boolean] $onlyIfNewer = $false, [Boolean] $errorAsWarning = $false ){
                                                 # Download a single file by overwrite it (as NetDownloadFile).
@@ -2463,8 +2435,7 @@ function NetDownloadFileByCurl                ( [String] $url, [String] $tarFile
                                                   OutProgress "  Ok, downloaded $(FileGetSize $tarFile) bytes, usedMilliSec=$usedMilliSec.";
                                                 }catch{
                                                   [String] $msg = "  ($curlExe $optForTrace) failed because $($_.Exception.Message)"; $error.clear();
-                                                  if( -not $errorAsWarning ){ throw [ExcMsg] $msg; } OutWarning "Warning: $msg";
-                                                } }
+                                                  if( -not $errorAsWarning ){ throw [ExcMsg] $msg; } OutWarning "Warning: $msg"; } }
 function NetDownloadToString                  ( [String] $url, [String] $us = "", [String] $pw = "", [Boolean] $ignoreSslCheck = $false,
                                                   [Boolean] $onlyIfNewer = $false, [String] $encodingIfNoBom = "UTF8" ){
                                                 [String] $tmp = (FileGetTempFile);
@@ -2549,7 +2520,7 @@ function NetDownloadSite                      ( [String] $url, [String] $tarDir,
                                                                                         #   --no-clobber may not be specified at the same time as --timestamping.
                                                                                         #   Note that when --no-clobber is specified, files with the suffixes .html or .htm will be loaded from the local disk
                                                                                         #   and parsed as if they had been retrieved from the Web.
-                                                  ,"--no-span-hosts"                    # Span hosts that were not given on the command line. (default: off)
+                                                  ,"--no-span-hosts"                    # Span hosts that were not given on the command line. (default: off); note: does work for redirected pages to other hosts
                                                  #,"--verbose"                          # (default: on)
                                                  #,"--debug"                            # (default: off)
                                                  #,"--quiet"                            # (default: off)
@@ -2862,8 +2833,7 @@ function GitCmd                               ( [String] $cmd, [String] $tarRoot
                                                     $msg = "$cmd failed because not found repository: $url .";
                                                   }
                                                   if( -not $errorAsWarning ){ throw [ExcMsg] $msg; }
-                                                  OutWarning "Warning: $msg";
-                                                } }
+                                                  OutWarning "Warning: $msg"; } }
 function GitSwitch                            ( [String] $repoDir, [String] $branch ){
                                                 AssertNotEmpty $repoDir "repoDir";
                                                 FsEntryAssertHasTrailingDirSep $repoDir;
@@ -2920,8 +2890,7 @@ function GitMerge                             ( [String] $repoDir, [String] $bra
                                                 }catch{
                                                   if( -not $errorAsWarning ){ throw [Exception] "Merge failed, fix conflicts manually: $($_.Exception.Message)."; }
                                                   OutWarning "Warning: Merge of branch $branch into `"$repoDir`" failed, fix conflicts manually. "; $error.clear();
-                                                  return $false;
-                                                } }
+                                                  return $false; } }
 function GitListCommitComments                ( [String] $tarDir, [String] $localRepoDir, [String] $fileExtension = ".tmp",
                                                   [String] $prefix = "Log.", [Int32] $doOnlyIfOlderThanAgeInDays = 14 ){
                                                 # Reads commit messages and changed files info from localRepoDir
@@ -3043,9 +3012,7 @@ function GitSetGlobalVar                      ( [String] $var, [String] $val, [B
                                                     & "git" "config" $confScope --unset $var; AssertRcIsOk;
                                                   }else{
                                                     OutProgress "GitSetVar$($confScope): $var=`"$val`" ";
-                                                    & "git" "config" $confScope $var $val; AssertRcIsOk;
-                                                  }
-                                                } }
+                                                    & "git" "config" $confScope $var $val; AssertRcIsOk; } } }
 function GitDisableAutoCrLf                   (){ # set this as default for global (all repos of user) and system (for all users on mach); no output if nothing done.
                                                 [String] $val = $(switch((OsIsWindows)){($true){"false"}($false){""}});
                                                 GitSetGlobalVar "core.autocrlf" $val;
@@ -3274,8 +3241,7 @@ function GithubBranchExists                   ( [String] $repo, [String] $branch
                                                   # Example: OperationStopped: {"message":"Branch not found","documentation_url":"https://docs.github.com/rest/branches/branches#get-a-branch","status":"404"}
                                                   #   ProcessStart-careStdErrAsOut("gh" "api" "repos/mniederw/MnCommonPsToolLib/branches/unexistingBranch" "--jq" ".name") failed with rc=1 because gh: Branch not found (HTTP 404).
                                                   if( -not $_.Exception.Message.Contains("gh: Branch not found (HTTP 404)") ){ throw; }
-                                                  ScriptResetRc; return $false;
-                                                } }
+                                                  ScriptResetRc; return $false; } }
 function GithubBranchDelete                   ( [String] $repo, [String] $branch ){
                                                 # It requires you authenticated your github account first.
                                                 # repo           : has format [HOST/]OWNER/REPO
@@ -3293,8 +3259,7 @@ function GithubBranchDelete                   ( [String] $repo, [String] $branch
                                                   #   ProcessStart("gh" "api" "-X" "DELETE" "repos/mniederw/MnCommonPsToolLib/git/refs/heads/unknownBranch") failed with rc=1 because gh: Reference does not exist (HTTP 422).
                                                   if( -not $_.Exception.Message.Contains("gh: Reference does not exist (HTTP 422)") ){ throw; }
                                                   OutProgress " Ok, branch not existed so nothing to delete.";
-                                                  ScriptResetRc;
-                                                } }
+                                                  ScriptResetRc; } }
 function ToolTailFile                         ( [String] $file ){ OutProgress "Show tail of file until ctrl-c is entered of `"$file`":"; Get-Content -Wait $file; }
 function ToolFileNormalizeNewline             ( [String] $src, [String] $tar, [Boolean] $overwrite = $false, [String] $encoding = "UTF8BOM",
                                                 [String] $sep = [Environment]::NewLine, [String] $srcEncodingIfNoBom = "Default", [Boolean] $traceCmd = $false ){
@@ -3313,8 +3278,7 @@ function ToolAddLineToConfigFile              ( [String] $file, [String] $line, 
                                                 if( FileNotExists $file ){
                                                   FileWriteFromLines $file $line -traceCmd:$true;
                                                 }elseif( -not (StringExistsInStringArray $line (@()+(FileReadContentAsLines $file $existingFileEncodingIfNoBom))) ){
-                                                  FileAppendLines $file $line; OutProgress "FileAppendLines `"$file`" ";
-                                                } }
+                                                  FileAppendLines $file $line; OutProgress "FileAppendLines `"$file`" "; } }
 function ToolFindOppositeProfileFromPs5orPs7  (){ # If we are running PS5 then find profile of PS7 and vice versa. Used for syncing operations between environments.
                                                 # Origin profile on PS5: $HOME/Documents/PowerShell/Microsoft.PowerShell_profile.ps1
                                                 # Origin profile on PS7: $HOME/Documents/WindowsPowerShell/Microsoft.PowerShell_profile.ps1
@@ -3509,7 +3473,7 @@ function ToolFsEntryListFileEolAndEncCategory ( [String] $fsEntry ){ # List End-
                                                   Where-Object{ $null -ne $_ } | Where-Object{ $_ -notlike $exclPattern1 } | Where-Object{ -not (FsEntryIsDir $_) } |
                                                   ForEach-Object{ OutProgress "$((FileReadLineEndingCategory $_).PadRight(16)) $((FileReadEncoding $_ NoBOM).PadRight(17)) $_"; } }
 
-function ToolListMnCommonPsToolExeDependencies( ){ [String[]] $cmdLineTools = @(
+function ToolListMnCommonPsToolExeDependencies(){ [String[]] $cmdLineTools = @(
                                                    "wget2"      # used by NetDownloadSite                     ; usually in "$env:ProgramFiles/WinGet/Links/wget2.exe"
                                                   ,"curl"       # used by NetDownloadFileByCurl               ; usually in "$env:SystemRoot/System32/curl.exe" (or: winget install cURL.cURL)
                                                   ,"7z"         # used by ToolCreate7zip                      ; usually in "$env:ProgramFiles/7-Zip/7z.exe"

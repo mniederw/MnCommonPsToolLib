@@ -49,8 +49,7 @@ function OsWindowsPackageUninstall            ( [String] $displayName ){
                                                   [String] $uninstallCmd = $_.UninstallString; # maybe we can append option: " /quiet"
                                                   OutProgress "Uninstall-Ignoring-Errors `"$displayName`" with: `"$uninstallCmd`" ";
                                                   ProcessRestartInElevatedAdminMode "OsWindowsPackageUninstall($displayName) requires elevated admin mode.";
-                                                  ProcessStartByCmdLine $uninstallCmd $true $true;
-                                                } }
+                                                  ProcessStartByCmdLine $uninstallCmd $true $true; } }
 function OsWindowsAppxImportModule            (){ # On pwsh the Appx module must be loaded by an internal ps5 shell.
                                                 # 2023-03: Problems using Get-AppxPackage in PS7, see end of: https://github.com/PowerShell/PowerShell/issues/13138
                                                 # We suppress the output: WARNING: Module Appx is loaded in Windows PowerShell using WinPSCompatSession remoting session;
@@ -72,8 +71,7 @@ function OsWindowsRegRunDisable               ( [String] $regItem, [Boolean] $fr
                                                 if( $val -ne "" ){
                                                   OutProgress "$($msg)-Remove: $regItem";
                                                   RegistrySetValue "$key\AutorunsDisabled" $regItem "String" $val;
-                                                  Remove-ItemProperty -Path $key -Name $regItem -ErrorAction SilentlyContinue;
-                                                } }
+                                                  Remove-ItemProperty -Path $key -Name $regItem -ErrorAction SilentlyContinue; } }
 function OsGetWindowsProductKey               (){
                                                 [String] $map = "BCDFGHJKMPQRTVWXY2346789";
                                                 [Object] $value = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion").digitalproductid[0x34..0x42]; [String] $p = "";
@@ -150,8 +148,7 @@ function OsWindowsUpdateEnableNonOsAppUpdates (){
                                                   # Option -MicrosoftUpdate is the same as: Add-WUServiceManager -ServiceID 7971f918-a847-4430-9279-4a52d1efe18d;
                                                   #   It seams this is also for Non-OS-App-Updates
                                                   # Confirm=false means no request before execution.
-                                                OutProgress "Ok, done.";
-                                              }
+                                                OutProgress "Ok, done."; }
 function OsWindowsUpdatePackagesShowPending   (){
                                                 OutProgress "Show Pending Microsoft Windows Update Packages";
                                                 ProcessRestartInElevatedAdminMode "OsWindowsUpdatePackagesShowPending requires elevated admin mode.";
@@ -242,8 +239,7 @@ function OsWindowsUpdatePerform               ( [Boolean] $withAutoReboot = $fal
                                                   #   PerUser                         : False
                                                   #   AutoSelection                   : 0
                                                   #   AutoDownload                    : 0
-                                                OutProgress "Ok, done.";
-                                              }
+                                                OutProgress "Ok, done."; }
 function ProcessGetNrOfCores                  (){ return [Int32] (Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors; }
 function ProcessOpenAssocFile                 ( [String] $fileOrUrl ){ & "rundll32" "url.dll,FileProtocolHandler" $fileOrUrl; AssertRcIsOk; }
 function JobStart                             ( [ScriptBlock] $scr, [Object[]] $scrArgs = @(), [String] $name = "Job" ){ # Return job object of type PSRemotingJob, the returned object of the script block can later be requested.
@@ -376,8 +372,7 @@ function PrivEnableTokenAll                   (){
                                                 PrivEnableTokenPrivilege SeIncreaseWorkingSetPrivilege  ;
                                                 PrivEnableTokenPrivilege SeTimeZonePrivilege            ;
                                                 PrivEnableTokenPrivilege SeCreateSymbolicLinkPrivilege  ;
-                                                whoami /priv;
-                                              }
+                                                whoami /priv; }
 function PrivAclFsRightsToString              ( [System.Security.AccessControl.FileSystemRights] $r ){ # as ICACLS https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/icacls
                                                 [String] $s = "";
                                                 # Ref: https://referencesource.microsoft.com/#mscorlib/system/security/accesscontrol/filesecurity.cs
@@ -443,8 +438,7 @@ function RegistryMapToShortKey                ( [String] $key ){ # Note: HKCU: w
                                                 return [String] $key.Replace("HKEY_LOCAL_MACHINE:","HKLM:").Replace("HKEY_CURRENT_USER:","HKCU:").Replace("HKEY_CLASSES_ROOT:","HKCR:").Replace("HKCR:","HKLM:\SOFTWARE\Classes").Replace("HKEY_USERS:","HKU:").Replace("HKEY_CURRENT_CONFIG:","HKCC:"); }
 function RegistryRequiresElevatedAdminMode    ( [String] $key ){
                                                 if( (RegistryMapToShortKey $key).StartsWith("HKLM:","CurrentCultureIgnoreCase") ){
-                                                  ProcessRestartInElevatedAdminMode "HKLM($key) registry requires elevated admin mode.";
-                                                } }
+                                                  ProcessRestartInElevatedAdminMode "HKLM($key) registry requires elevated admin mode."; } }
 function RegistryAssertIsKey                  ( [String] $key ){
                                                 $key = RegistryMapToShortKey $key;
                                                 if( $key.StartsWith("HK","CurrentCultureIgnoreCase") ){ return; }
@@ -706,7 +700,7 @@ function ServiceGet                           ( [String] $serviceName ){
                                                 #     0x4   A set of arguments for an adapter.
                                                 #     0x10  A Win32 program that can be started by the Service Controller and that obeys the service control protocol. This type of Win32 service runs in a process by itself.
                                                 #     0x20  A Win32 service that can share a process with other Win32 services.
-                                                }
+                                              }
 function ServiceGetState                      ( [String] $serviceName ){
                                                 [Object] $s = ServiceGet $serviceName;
                                                 if( $null -eq $s ){ return [String] ""; }
@@ -722,8 +716,7 @@ function ServiceStop                          ( [String] $serviceName, [Boolean]
                                                   # Example: ServiceCommandException: Service 'Check Point Endpoint Security VPN (TracSrvWrapper)' stop failed.
                                                   if( $errorAsWarning ){
                                                     if( -not $suppressWarningIfFailed ){ OutWarning "Warning: Stopping service failed, ignored: $($_.Exception.Message)"; }
-                                                  }else{ throw; }
-                                                } }
+                                                  }else{ throw; } } }
 function ServiceStart                         ( [String] $serviceName ){
                                                 OutVerbose "Check if either service $ServiceName is running or otherwise go in elevate mode and start service";
                                                 [String] $s = ServiceGetState $serviceName;
@@ -905,7 +898,7 @@ function MountPointRemove                     ( [String] $drive, [String] $mount
                                                 if( $drive -ne "" -and $null -ne (Get-PSDrive -Name $drive.Replace(":","") -ErrorAction SilentlyContinue) ){
                                                   if( -not $suppressProgress ){ OutProgress "MountPointRemovePsDrive $drive"; }
                                                   Remove-PSDrive -Name $drive.Replace(":","") -Force; # Force means no confirmation
-                                                } }
+                                              } }
 function MountPointCreate                     ( [String] $drive, [String] $mountPoint, [System.Management.Automation.PSCredential] $cred = $null, [Boolean] $errorAsWarning = $false ){
                                                 # Example: MountPointCreate "S:" "//localhost/Transfer" (CredentialCreate "user1" "mypw")
                                                 if( -not $drive.EndsWith(":") ){ throw [Exception] "Expected drive=`"$drive`" with trailing colon"; }
@@ -949,8 +942,7 @@ function MountPointCreate                     ( [String] $drive, [String] $mount
                                                                      "Trennen Sie alle fr\u00FCheren Verbindungen zu dem Server bzw. "+
                                                                      "der freigegebenen Ressource, und versuchen Sie es erneut."   ){ $msg = "MultiConnectionsByMultiUserNamesNotAllowed."; } # 1219 SESSION_CREDENTIAL_CONFLICT
                                                   else {}
-                                                  OutProgress "$($traceInfo)$msg";
-                                                } }
+                                                  OutProgress "$($traceInfo)$msg"; } }
 function NetAdapterListAll                    (){
                                                 return [Object[]] (@()+(Get-CimInstance -Class win32_networkadapter | Where-Object{$null -ne $_} |
                                                 Select-Object Name,NetConnectionID,MACAddress,Speed,@{Name="Status";Expression={(NetAdapterGetConnectionStatusName $_.NetConnectionStatus)}})); }
@@ -995,18 +987,17 @@ function NetFirewallListRules                 (){ [Object] $allPortFilters = Get
                                                     #   ,ExecutionStrategy,Mandatory,PolicyRuleName,Priority,RuleUsage,SequencedActions,SystemCreationClassName,SystemName
                                                     #   ,DisplayGroup,LocalOnlyMapping,LooseSourceMapping,Owner,Platforms,PolicyAppId,PolicyStoreSource,Profiles
                                                     #   ,RemoteDynamicKeywordAddresses,RuleGroup,StatusCode,PSComputerName,CimClass,CimInstanceProperties,CimSystemProperties
-                                                  };
-                                                } }
+                                                }; } }
 function NetFirewallListProfiles              (){ Get-NetFirewallProfile | Select-Object Profile, Enabled, LogAllowed, LogBlocked, LogIgnored, LogFileName;
-                                                  # More fields: DefaultInboundAction,DefaultOutboundAction,AllowInboundRules,AllowLocalFirewallRules,AllowLocalIPsecRules,AllowUserApps
-                                                  #   ,AllowUserPorts,AllowUnicastResponseToMulticast,NotifyOnListen,EnableStealthModeForIPsec,LogMaxSizeKilobytes,Caption
-                                                  #   ,Description,ElementName,InstanceID,DisabledInterfaceAliases,Name,PSComputerName,CimClass,CimInstanceProperties,CimSystemProperties
-                                                }
+                                                # More fields: DefaultInboundAction,DefaultOutboundAction,AllowInboundRules,AllowLocalFirewallRules,AllowLocalIPsecRules,AllowUserApps
+                                                #   ,AllowUserPorts,AllowUnicastResponseToMulticast,NotifyOnListen,EnableStealthModeForIPsec,LogMaxSizeKilobytes,Caption
+                                                #   ,Description,ElementName,InstanceID,DisabledInterfaceAliases,Name,PSComputerName,CimClass,CimInstanceProperties,CimSystemProperties
+                                              }
 function NetFirewallListProfileActive         (){ [Object] $p = Get-NetConnectionProfile;
-                                                  if( $null -eq $p ){ return [String] ""; }
-                                                  return [String] "$($p.NetworkCategory)"; # Example: One of ["Public", "Private", "DomainAuthenticated"]. Each network adapter has its own network-profile.
-                                                  # More fields: NetworkCategory,DomainAuthenticationKind,IPv4Connectivity,IPv6Connectivity,Caption,Description,ElementName,InstanceID,InterfaceAlias,InterfaceIndex,Name
-                                                }
+                                                if( $null -eq $p ){ return [String] ""; }
+                                                return [String] "$($p.NetworkCategory)"; # Example: One of ["Public", "Private", "DomainAuthenticated"]. Each network adapter has its own network-profile.
+                                                # More fields: NetworkCategory,DomainAuthenticationKind,IPv4Connectivity,IPv6Connectivity,Caption,Description,ElementName,InstanceID,InterfaceAlias,InterfaceIndex,Name
+                                              }
 function JuniperNcEstablishVpnConn            ( [String] $secureCXredentialFile, [String] $url, [String] $realm ){
                                                 [String] $serviceName = "DsNcService";
                                                 [String] $vpnProg = "${env:ProgramFiles(x86)}/Juniper Networks/Network Connect 8.0/nclauncher.exe";
@@ -1048,8 +1039,7 @@ function JuniperNcEstablishVpnConn            ( [String] $secureCXredentialFile,
                                                 ServiceAssertExists $serviceName;
                                                 ServiceStart $serviceName;
                                                 JuniperNetworkConnectStop;
-                                                JuniperNetworkConnectStart;
-                                              }
+                                                JuniperNetworkConnectStart; }
 function JuniperNcEstablishVpnConnAndRdp      ( [String] $rdpfile, [String] $url, [String] $realm ){
                                                 [String] $secureCXredentialFile = "$rdpfile.vpn-uspw.$ComputerName.txt";
                                                 JuniperNcEstablishVpnConn $secureCXredentialFile $url $realm;
@@ -1390,9 +1380,7 @@ function SvnRevert                            ( [String] $workDir, [String[]] $r
                                                   # avoid:  svn: E155010: The node 'C:/MyWorkDir/UnexistingDir' was not found.
                                                   if( FsEntryExists $f ){
                                                     [String[]] $out = @()+(& "svn" "revert" "--recursive" "$f"); AssertRcIsOk $out;
-                                                    FileAppendLines $svnLogFile (StringArrayInsertIndent $out 2);
-                                                  }
-                                                } }
+                                                    FileAppendLines $svnLogFile (StringArrayInsertIndent $out 2); } } }
 function SvnTortoiseCommit                    ( [String] $workDir ){
                                                 $workDir = FsEntryGetAbsolutePath $workDir;
                                                 FsEntryAssertHasTrailingDirSep $workDir;
@@ -1478,7 +1466,8 @@ function SvnCheckoutAndUpdate                 ( [String] $workDir, [String] $url
                                                     FileAppendLineWithTs $svnLogFile $msg2;
                                                     SvnCleanup $workDir;
                                                     ProcessSleepSec 30;
-                                                  }finally{ FileDelTempFile $tmp; } } }
+                                                  }finally{ FileDelTempFile $tmp; }
+                                                } }
 function SvnPreCommitCleanupRevertAndDelFiles ( [String] $workDir, [String[]] $relativeDelFsEntryPatterns, [String[]] $relativeRevertFsEntries ){
                                                 $workDir = FsEntryGetAbsolutePath $workDir;
                                                 FsEntryAssertHasTrailingDirSep $workDir;
@@ -1549,10 +1538,7 @@ function SvnTortoiseCommitAndUpdate           ( [String] $workDir, [String] $svn
                                                   [SvnEnvInfo] $r = SvnEnvInfoGet $workDir;
                                                   #
                                                   FileDelete $svnRequiresCleanup;
-                                                }catch{
-                                                  FileAppendLineWithTs $svnLogFile (StringReplaceNewlines (StringFromException $_.Exception));
-                                                  throw;
-                                                } }
+                                                }catch{ FileAppendLineWithTs $svnLogFile (StringReplaceNewlines (StringFromException $_.Exception)); throw; } }
 # for future use: function SvnList ( [String] $svnUrlAndPath ) # flat list folder; Sometimes: svn: E170013: Unable to connect to a repository at URL '...' svn: E175003: The server at '...' does not support the HTTP/DAV protocol
 function TfsExe                               (){ # return tfs executable
                                                 [String] $tfExe = "CommonExtensions/Microsoft/TeamFoundation/Team Explorer/TF.exe";
@@ -1599,8 +1585,7 @@ function TfsHelpWorkspaceInfo                 (){
                                                 OutProgress "- Help:                                   & tf.exe vc help";
                                                 OutProgress "- Help workspace:                         & tf.exe vc help workspace";
                                                 OutProgress "- Delete a remote (and local) workspace:  & tf.exe vc workspace  /delete <workspaceName>[;<domain\user>] [/collection:<url>]";
-                                                OutProgress "- Delete a local cached workspace:        & tf.exe vc workspaces /remove:<workspaceName>[;<domain\user>] /collection:(*|<url>)";
-                                                }
+                                                OutProgress "- Delete a local cached workspace:        & tf.exe vc workspaces /remove:<workspaceName>[;<domain\user>] /collection:(*|<url>)"; }
 function TfsShowAllWorkspaces                 ( [String] $url, [Boolean] $showPaths = $false, [Boolean] $currentMachineOnly = $false ){
                                                 # from all users on all machines; normal output is a table but if showPaths is true then it outputs 12 lines per entry
                                                 # Example: url=https://devops.mydomain.ch/MyTfsRoot
@@ -1646,7 +1631,7 @@ function TfsShowAllWorkspaces                 ( [String] $url, [Boolean] $showPa
                                                 #   https://docs.microsoft.com/en-us/azure/devops/repos/tfvc/workspaces-command?view=azure-devops
                                                 #   https://docs.microsoft.com/en-us/azure/devops/repos/tfvc/decide-between-using-local-server-workspace?view=azure-devops
                                                 #   https://docs.microsoft.com/en-us/azure/devops/repos/tfvc/workfold-command?view=azure-devops
-                                                }
+                                              }
 function TfsShowLocalCachedWorkspaces         (){ # works without access an url
                                                 OutProgress "Show local cached tfs workspaces";
                                                 OutProgress                                    "& `"$(TfsExe)`" vc workspaces /noprompt /format:Brief";
@@ -1663,7 +1648,7 @@ function TfsShowLocalCachedWorkspaces         (){ # works without access an url
                                                 #   MYCOMPUTER     John Doe          MYCOMPUTER
                                                 # Example3 with option /computer:$ComputerName :
                                                 #   Der Quellcodeverwaltungsserver kann nicht bestimmt werden.
-                                                }
+                                              }
 function TfsHasLocalMachWorkspace             ( [String] $url ){ # we support only workspace name identic to computername
                                                 [string] $wsName = $ComputerName;
                                                 [string] $mach = $ComputerName;
@@ -1701,7 +1686,7 @@ function TfsDeleteLocalMachWorkspace          ( [String] $url ){ # we support on
                                                 #     MYCOMPUTER;John Doe
                                                 #   Example4 (stderr):
                                                 #     "MYCOMPUTER" entspricht keinem Arbeitsbereich im Cache für den Server "*".
-                                                }
+                                              }
 function TfsGetNewestNoOverwrite              ( [String] $wsdir, [String] $tfsPath, [String] $url ){ # Example: TfsGetNewestNoOverwrite C:/MyWorkspace/Src $/Src https://devops.mydomain.ch/MyTfsRoot
                                                 $wsdir = FsEntryGetAbsolutePath $wsdir;
                                                 AssertNotEmpty $wsdir "wsdir";
@@ -1750,8 +1735,7 @@ function TfsAssertNoLocksInDir                ( [String] $wsdir, [String] $tfsPa
                                                 [String[]] $allLocks = @()+(TfsListOwnLocks $wsdir $tfsPath);
                                                 if( $allLocks.Count -gt 0 ){
                                                   $allLocks | ForEach-Object{ OutProgress "Found Lock: $_"; };
-                                                  throw [ExcMsg] "Assertion failed because there exists pending locks under `"$tfsPath`"";
-                                                } }
+                                                  throw [ExcMsg] "Assertion failed because there exists pending locks under `"$tfsPath`""; } }
 function TfsMergeDir                          ( [String] $wsdir, [String] $tfsPath, [String] $tfsTargetBranch ){
                                                 $wsdir = FsEntryGetAbsolutePath $wsdir;
                                                 AssertNotEmpty $wsdir "wsdir";
@@ -2071,13 +2055,11 @@ function SqlGenerateFullDbSchemaFiles         ( [String] $logicalEnv, [String] $
                                                   FileWriteFromLines "$tarDir/DbInfo.$dbName.err" $msg -traceCmd:$true;
                                                   if( -not $errorAsWarning ){ throw [ExcMsg] $msg; }
                                                   OutWarning "Warning: Ignore failing of $msg `nCreated `"$tarDir/DbInfo.$dbName.err`".";
-                                                }
-                                              }
+                                                } }
 function ToolRdpConnect                       ( [String] $rdpfile, [String] $mstscOptions = "" ){
                                                 # Run RDP gui program with some mstsc options: /edit /admin  (use /edit temporary to set password in .rdp file)
                                                 OutProgress "ToolRdpConnect: `"$rdpfile`" $mstscOptions";
-                                                & "$env:SystemRoot/System32/mstsc.exe" $mstscOptions $rdpfile; AssertRcIsOk;
-                                              }
+                                                & "$env:SystemRoot/System32/mstsc.exe" $mstscOptions $rdpfile; AssertRcIsOk; }
 function ToolHibernateModeEnable              (){
                                                 OutProgressTitle "Enable hibernate mode";
                                                 if( OsIsHibernateEnabled ){
@@ -2086,18 +2068,14 @@ function ToolHibernateModeEnable              (){
                                                   OutWarning "Warning: Cannot enable hibernate because has not enought hd-space (RAM=$(OsInfoMainboardPhysicalMemorySum),DriveC-Free=$(DriveFreeSpace 'C'),expect RAM*1.3); ignored. You can manually try by: powercfg -HIBERNATE ON; ";
                                                 }else{
                                                   ProcessRestartInElevatedAdminMode "ToolHibernateModeEnable requires elevated admin mode.";
-                                                  & "$env:SystemRoot/System32/powercfg.exe" "-HIBERNATE" "ON"; AssertRcIsOk;
-                                                }
-                                              }
+                                                  & "$env:SystemRoot/System32/powercfg.exe" "-HIBERNATE" "ON"; AssertRcIsOk; } }
 function ToolHibernateModeDisable             (){
                                                 OutProgressTitle "Disable hibernate mode";
                                                 if( -not (OsIsHibernateEnabled) ){
                                                   OutProgress "Ok, is disabled.";
                                                 }else{
                                                   ProcessRestartInElevatedAdminMode "ToolHibernateModeDisable requires elevated admin mode.";
-                                                  & "$env:SystemRoot/System32/powercfg.exe" "-HIBERNATE" "OFF"; AssertRcIsOk;
-                                                }
-                                              }
+                                                  & "$env:SystemRoot/System32/powercfg.exe" "-HIBERNATE" "OFF"; AssertRcIsOk; } }
 function ToolActualizeHostsFileByMaster       ( [String] $srcHostsFile ){
                                                 OutProgressTitle "Actualize hosts file by a master file";
                                                 # regular manually way: run notepad.exe with admin rights, open the file, edit, save.
@@ -2120,9 +2098,7 @@ function ToolActualizeHostsFileByMaster       ( [String] $srcHostsFile ){
                                                   FileCopy $srcHostsFile $tarHostsFile $true;
                                                   if( $tmp -ne "" ){ FileDelete $tmp; }
                                                 }else{
-                                                  OutProgress "Ok, content is already correct.";
-                                                }
-                                              }
+                                                  OutProgress "Ok, content is already correct."; } }
 function ToolCreateLnkIfNotExists             ( [Boolean] $forceRecreate, [String] $workDir, [String] $lnkFile, [String] $srcFsEntry, [String[]] $arguments = @(),
                                                 [Boolean] $runLnkElevated = $false, [Boolean] $ignoreIfSrcNotExists = $false ){
                                                 # Creates links to files as programs or document files or to directories.
@@ -2175,9 +2151,7 @@ function ToolCreateLnkIfNotExists             ( [Boolean] $forceRecreate, [Strin
                                                     if( $runLnkElevated ){
                                                       [Byte[]] $bytes = [IO.File]::ReadAllBytes($lnkFile); $bytes[0x15] = $bytes[0x15] -bor 0x20; [IO.File]::WriteAllBytes($lnkFile,$bytes);  # set bit 6 of byte nr 21
                                                     }
-                                                  }catch{
-                                                    throw [ExcMsg] "$(ScriptGetCurrentFunc)(`"$workDir`",`"$lnkFile`",`"$srcFsEntry`",`"$argLine`",`"$descr`") failed because $($_.Exception.Message)";
-                                                  } } }
+                                                  }catch{ throw [ExcMsg] "$(ScriptGetCurrentFunc)(`"$workDir`",`"$lnkFile`",`"$srcFsEntry`",`"$argLine`",`"$descr`") failed because $($_.Exception.Message)"; } } }
 function ToolCreateMenuLinksByMenuItemRefFile ( [String] $targetMenuRootDir, [String] $sourceDir,
                                                 [String] $srcFileExtMenuLink    = ".menulink.txt",
                                                 [String] $srcFileExtMenuLinkOpt = ".menulinkoptional.txt" ){
@@ -2245,8 +2219,7 @@ function ToolCreateMenuLinksByMenuItemRefFile ( [String] $targetMenuRootDir, [St
                                                     $msg += "`n  taking first line as cmdLine ($cmdLine),`n  and calling ($addTraceInfo),";
                                                     $msg += "`n  failed because $($_.Exception.Message)";
                                                     $msg += "`n  Maybe first file $(switch(-not $cmdLine.StartsWith('`"')){($true){'of content in menulink file should be quoted.'}default{'not exists and you may use file extension `".menulinkoptional`" instead of `".menulink`".'}})";
-                                                    OutWarning "Warning: $msg";
-                                                  } } }
+                                                    OutWarning "Warning: $msg"; } } }
 function ToolSignDotNetAssembly               ( [String] $keySnk, [String] $srcDllOrExe, [String] $tarDllOrExe, [Boolean] $overwrite = $false ){
                                                 # Sign (apply strong name) a given source executable (dll or exe) with a given key and write it to a target file.
                                                 # If the sourcefile has an correspondig xml file with the same name then this is also copied to target.
@@ -2321,8 +2294,7 @@ function ToolSetAssocFileExtToCmd             ( [String[]] $fileExtensions, [Str
                                                      # Example: Microsoft.PowerShellScript.1="$env:SystemRoot/System32/WindowsPowerShell/v1.0/powershell.exe" "%1"
                                                     [String] $out = (& cmd.exe /c "ftype $ft=$exec"); AssertRcIsOk;
                                                     OutProgress "SetFileAssociation ext=$($ext.PadRight(6)) ftype=$($ft.PadRight(20)) cmd=$exec";
-                                                  }
-                                                }; }
+                                                  } }; }
 function ToolVsUserFolderGetLatestUsed        (){
                                                 # return the current user config folder of visual studio 2022 or 2019 or empty string if it not exits.
                                                 # example: "$env:LOCALAPPDATA/Microsoft/VisualStudio/16.0_d70392ef/"
@@ -2442,8 +2414,7 @@ function ToolInstallOrUpdateProg              ( [String] $installMedia, [String]
                                                   }
                                                   ProcessStart $installMedia @() $false $true 600;
                                                 }else{
-                                                  OutProgress "Is up-to-date: `"$installMedia`"";
-                                                } }
+                                                  OutProgress "Is up-to-date: `"$installMedia`""; } }
 function ToolPackageUninstallForce            ( [String] $displayName, [String] $dirToDelete, [String] $scope ){
                                                 # When ToolWingetUninstallPackage not works because installer type is portable then this can be tried.
                                                 # It requests from machine or user registry the uninstall command and if it founds it then it is run.
@@ -2457,7 +2428,7 @@ function ToolPackageUninstallForce            ( [String] $displayName, [String] 
                                                   $result = $a.UninstallString;
                                                   return [String] $result;
                                                 }
-                                                OutProgress "ToolPackageUninstallForce: $displayName (scope=$scope; dirToDelete=$dirToDelete)";
+                                                OutProgress "ToolPackageUninstallForce(scope=$scope; dirToDelete=$dirToDelete,entryDisplayName=`"$displayName`") ";
                                                 if( DirExists $dirToDelete ){
                                                   [String] $uninstallCmd = GetUninstallString $displayName $scope; # Dangerous! We need to trust this command.
                                                   if( $uninstallCmd -ne "" ){
@@ -2719,32 +2690,36 @@ function ToolInstallNuPckMgrAndCommonPsGalMo  (){ # runs in about 12-90 sec and 
                                                 #     Falls Sie trotzdem eine Installation oder ein Update durchführen m\u00F6chten, verwenden Sie den -SkipPublisherCheck-Parameter.
                                                 #     And Update-Module : Das Modul 'Pester' wurde nicht mithilfe von 'Install-Module' installiert und kann folglich nicht aktualisiert werden.
                                                 # - Example: Uninstall-Module -MaximumVersion "0.9.99" -Name SqlServer;
-                                                }
+                                              }
 function ToolWinGetCleanLine                  ( [String] $s ){
                                                 if( $null -eq $s ){ $s = ""; }
                                                 $s = "$s".Trim();
                                                 # Note: The following chars are in \uXXXX syntax, otherwise for PS5.1 this current PS script would have to be stored as UTF8-with-BOM.
                                                 # $block = [char]0x2588; <# \u2588 = █ #>  $shade = [char]0x2592; <# \u2592 = ▒ #>  $bar = [char]0x00A6; <# \u00A6 = ¦ #>
                                                 # remove the following patterns
+                                                $s = $s.Replace("\u00FC","ü");
+                                                $s = $s.Replace("\u00E4","ä");
                                                 if( $s -ne "" -and -not @("-","/","|","\").Contains($s)                                                                    -and
                                                     $s -notmatch "^\\u2588*\\u2592*\\u00A6*\ +[0-9\.]+\ [KMG]B\ \/\ +[0-9\.]+\ [KMG]B$"                                    -and # ██████████████████████▒▒▒▒▒▒▒▒  1024 KB / 1.31 MB
                                                     $s -notmatch "^\\u2588*\\u2592*\\u00A6*\ +[0-9][0-9]?[0-9]?\%$"                                                        -and # ███▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  10%
                                                     $s -notmatch "^.+\ +[0-9\.]+\ [KMG]B\ \/\ +[0-9\.]+\ [KMG]B$"                                                          -and # ÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûêÔûê  1.9 MB / 1.9 MB
                                                     $s -notmatch "^.+\ +[0-9][0-9]?[0-9]?\%$"                                                                              -and # ÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆÔûÆ  0%
-                                                    $s -ne "Alle Quellen werden zur\u00FCckgesetzt...Fertig"                                                               -and # for: winget source reset
+                                                    $s -ne "Alle Quellen werden zurückgesetzt...Fertig"                                                                    -and # for: winget source reset
                                                     $s -ne "Alle Quellen werden aktualisiert..."                                                                           -and # for: winget source update
                                                     $s -ne "Fertig"                                                                                                        -and # for: winget source update
-                                                    $s -ne "Alle Quellen werden zur\u00FCckgesetzt...Fertig"                                                               -and # for: winget source reset
                                                     $s -ne "Die Quelle `"msstore`" erfordert, dass Sie die folgenden Vereinbarungen vor der Verwendung anzeigen."          -and # for: winget list
                                                     $s -ne "Terms of Transaction: https://aka.ms/microsoft-store-terms-of-transaction"                                     -and # for: winget list
                                                     $s -ne ("Die Quelle erfordert, dass die geografische Region des aktuellen Computers aus 2 Buchstaben " +
-                                                            "an den Back-End-Dienst gesendet wird, damit er ordnungsgem\u00E4ß funktioniert (z. B. `„US`“).")              -and # for: winget list
+                                                            "an den Back-End-Dienst gesendet wird, damit er ordnungsgemäß funktioniert (z. B. `„US`“).")                   -and # for: winget list
                                                     $s -ne "Es wurde bereits ein vorhandenes Paket gefunden. Es wird versucht, das installierte Paket zu aktualisieren..." -and # for: winget install
-                                                    $s -ne "In den konfigurierten Quellen sind keine neueren Paketversionen verf\u00FCbar."                                -and # for: winget install
+                                                    $s -ne "In den konfigurierten Quellen sind keine neueren Paketversionen verfübar."                                     -and # for: winget install
                                                     $s -ne "Diese Anwendung wird von ihrem Besitzer an Sie lizenziert."                                                    -and # for: winget install
-                                                    $s -ne "Der Installer-Hash wurde erfolgreich \u00FCberpr\u00FCft"                                                      -and # for: winget install
+                                                    $s -ne "Der Installer-Hash wurde erfolgreich überprüft"                                                                -and # for: winget install
                                                     $s -ne "Paketinstallation wird gestartet..."                                                                           -and # for: winget install
-                                                    $s -ne "Microsoft ist nicht verantwortlich und erteilt keine Lizenzen f\u00FCr Pakete von Drittanbietern."             -and # for: winget install
+                                                    $s -ne "Microsoft ist nicht verantwortlich und erteilt keine Lizenzen für Pakete von Drittanbietern."                  -and # for: winget install
+                                                    $s -ne "In den konfigurierten Quellen sind keine neueren Paketversionen verfügbar."                                    -and # for: winget install
+                                                    $s -ne "Archiv wird extrahiert..."                                                                                     -and # for: winget install (2026-12 SQLite.SQLite, dotPDN.PaintDotNet)
+                                                    $s -ne "Archiv erfolgreich extrahiert"                                                                                 -and # for: winget install (2026-12 SQLite.SQLite, dotPDN.PaintDotNet)
                                                     $s -ne "Paket-Deinstallation wird gestartet..."                                                                        -and # for: winget uninstall
                                                     $s -ne "The ``msstore`` source requires that you view the following agreements before using."                          -and # for: winget uninstall (2025-09: "MSIX\Microsoft.MicrosoftEdge.Stable_127.0.2651.74_neutral__8wekyb3d8bbwe")
                                                     $s -ne ("The source requires the current machine's 2-letter geographic region to be sent to the backend " +
@@ -2753,13 +2728,16 @@ function ToolWinGetCleanLine                  ( [String] $s ){
                                                     $s -ne "Fehler beim Durchsuchen der Quelle. Ergebnisse werden nicht einbezogen: msstore"                                    # for: winget uninstall (2025-08: Edge)
                                                     ){}else{ $s = ""; }
                                                 # replace some patterns
-                                                $s = $s.Replace("Kein verf\u00FCgbares Upgrade gefunden.","Is up to date.");                                                              # for: winget install
-                                                $s = $s.Replace("Erfolgreich installiert","Successful installed.");                                                                       # for: winget install
+                                                $s = $s.Replace("Kein verfügbares Upgrade gefunden.","Is up to date.");                                                         # for: winget install
+                                                $s = $s.Replace("Erfolgreich installiert","Successful installed.");                                                             # for: winget install
+                                                $s = $s.Replace("Es wurde eine neuere Version gefunden, die Installationstechnologie unterscheidet sich jedoch von der aktuellen installierten Version. Deinstallieren Sie das Paket, und installieren Sie die neuere Version.","INDICATE_REINSTALL: Newer version available, install technology was changed, deinstallation is required first."); # for: winget install (2026-12 Audacity.Audacity)
+                                                $s = $s.Replace("Die Installationstechnologie der angegebenen neueren Version unterscheidet sich von der aktuell installierten Version. Deinstallieren Sie das Paket, und installieren Sie die neuere Version."                ,"INDICATE_REINSTALL: Newer version available, install technology was changed, deinstallation is required first."); # for: winget install (2026-12 Audacity.Audacity)
+                                                $s = $s.Replace("Es wurde kein Paket gefunden, das den Eingabekriterien entspricht.","UNKNOWN_PACKAGE_ID_NOT_FOUND.");          # for: winget install (2026-12 AnyUnknownPck)
                                                 $s = $s.Replace("Es wurde kein installiertes Paket gefunden, das den Eingabekriterien entspricht.","Already uninstalled, nothing done."); # for: winget uninstall (2025-12 "Gyan.FFmpeg.Shared" scope:User)
-                                                $s = $s.Replace("No installed package found matching input criteria.","Already uninstalled, nothing done.");                              # for: winget uninstall (2025-09 "Gyan.FFmpeg.Shared" scope:User ...many...)
-                                                $s = $s.Replace("No version found matching: ","Nothing done, already uninstalled: ");                                                     # for: winget uninstall (2025-09)
-                                                $s = $s.Replace("Es wurde keine \u00FCbereinstimmende Version gefunden: ","Already uninstalled, nothing done. Not found version: ");      # for: winget uninstall
-                                                $s = $s.Replace("Erfolgreich deinstalliert","Successful uninstalled.");                                                                   # for: winget uninstall
+                                                $s = $s.Replace("No installed package found matching input criteria.","Already uninstalled, nothing done.");                    # for: winget uninstall (2025-09 "Gyan.FFmpeg.Shared" scope:User ...many...)
+                                                $s = $s.Replace("No version found matching: ","Nothing done, already uninstalled: ");                                           # for: winget uninstall (2025-09)
+                                                $s = $s.Replace("Es wurde keine übereinstimmende Version gefunden: ","Already uninstalled, nothing done. Not found version: "); # for: winget uninstall
+                                                $s = $s.Replace("Erfolgreich deinstalliert","Successful uninstalled.");                                                         # for: winget uninstall
                                                 # 2025-01: Example of rest of output of updateAll:
                                                 #   (2/2) Gefunden ...packagename... [...packageid...] Version ...version...
                                                 # 2025-01: Example of rest of output of install:
@@ -2785,12 +2763,9 @@ function ToolWinGetCleanLine                  ( [String] $s ){
                                                 #   No applicable installer found; see logs for more details. \n rc=-1978335216; Program is not up-to-date. Retry=False;
                                                 # 2025-09: Example for "Microsoft.DotNet.Framework.DeveloperPack_4" or "Microsoft.Teams"
                                                 #   Found an existing package already installed. Trying to upgrade the installed package... \n No available upgrade found. \n No newer package versions are available from the configured sources.
-                                                return [String] $s;
-                                                }
-function ToolWinGetOutputIndicatesReinstall   ( [String[]] $s ){
-                                                $s = "$s".Trim();
-                                                return [Boolean] ($s -contains "Die Installationstechnologie der angegebenen neueren Version unterscheidet sich von der aktuell installierten Version. Deinstallieren Sie das Paket, und installieren Sie die neuere Version.");
-                                                }
+                                                return [String] $s; }
+function ToolWinGetOutputIndicatesReinstall   ( [String[]] $s ){ return [Boolean] ("$s" -like "*INDICATE_REINSTALL:*"); }
+function ToolWinGetOutputIndicatesWarning     ( [String[]] $s ){ return [Boolean] ("$s" -like "*UNKNOWN_PACKAGE_ID_NOT_FOUND*"); }
 function ToolWinGetSetup                      (){ # install and update winget; update sources; if elevated it works for all users otherwise for current user; requires minimum: Windows 10 1709 (build 16299)
                                                 function WingetGetVersion(){
                                                   [String] $wingetVersionString = & WinGet --version; AssertRcIsOk; # 2025-02: v1.9.25200; 2024-11: V1.9.25180; 2024-09: V1.8.1911; 2024-07: v1.2.10691;
@@ -2917,8 +2892,79 @@ function ToolWinGetSetup                      (){ # install and update winget; u
                                                 #     --no-proxy                  Verwendung des Proxys für diese Ausführung deaktivieren
                                                 #   Weitere Hilfe finden Sie unter: https://aka.ms/winget-command-help
                                               }
+function ToolWingetInstallOrUpdPwshAvailable  ( [String] $scope = "Machine" ){ return [Boolean](& WinGet list --id "Microsoft.PowerShell" --source winget --upgrade-available --scope $scope | Select-String -Pattern '\bMicrosoft\.PowerShell\s'); }
+function ToolWingetInstallOrUpdatePwsh        ( [String] $scope = "Machine" ){
+                                                # Install or update powershell V7.x itself. If it is up to date then it does nothing.
+                                                # Otherwise it outputs a message, waits 20 seconds and then it starts update,
+                                                # which will automatically kill all running sessions of that major version PS7 including current if it is a PS7 session.
+                                                # if scope is Machine then we can install with winget no latest version than V7.6.x, really a mess. 
+                                                #
+                                                # Internals:
+                                                #   We strongly recommend type MSI(=wix) because MSIX is too limited.
+                                                #   2026-06: Important Note, new behaviour: Starting from V7.6 the (winget install --source winget ;)
+                                                #     does install by default the MSIX package and not the classic MSI package!
+                                                #     And we cannot use MSIX because we require scope machine!
+                                                #   2026-12: V7.7 does not provide MSI anymore, so no scope Machine anymore.
+                                                #     Community is upset: https://github.com/PowerShell/PowerShell/issues/27383
+                                                #     A manual workaround would be to use the zip for install and create own entries in path var.
+                                                #
+                                                #   More Ref: https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows
+                                                #   MSI: Installable for all users. Was with winget the default before V7.6.
+                                                #     - Can start PS1 by doubleclick because pwsh can be associated to PS1!
+                                                #     - Executable pwsh.exe is located in a predictable installation path.
+                                                #     - To get the classic one it requires: winget install --id Microsoft.PowerShell --source winget --installer-type wix;
+                                                #   MSIX: https://github.com/PowerShell/PowerShell/releases/download/v7.6.3/PowerShell-7.6.3.msixbundle
+                                                #     The pwsh is the msstore version located by the link C:/Users/$Env:USERNAME/AppData/Local/Microsoft/WindowsApps/pwsh.exe
+                                                #     which points to C:/Program Files/WindowsApps/Microsoft.PowerShell_7.6.2.0_x64__8wekyb3d8bbwe/pwsh.exe
+                                                #     So it points not to a normal exe but is an App-Execution-Alias/Store-Stub.
+                                                #     Example of $PSHOME = "C:/Program Files/WindowsApps/Microsoft.PowerShell_7.6.2.0_x64__8wekyb3d8bbwe".
+                                                #     Updates are embedded into MS Updates.
+                                                #     Installation methods:
+                                                #       - Download and run: Add-AppxPackage -Path "./PowerShell-7.6.3.msixbundle";
+                                                #       - winget install --id Microsoft.PowerShell --exact --source winget --installer-type msix; # --installer-type msix is optional because is the default.
+                                                #     Has following very important limitations:
+                                                #     - installable only for single users and not all-users!
+                                                #     - runs in an app sandbox which virtualizes access to some fs and reg locations, so these are not persistent.
+                                                #     - No support for PS remoting.
+                                                #     - Cannot modify system-level- and WSMAN-config settings in $PSHOME, so no support for:
+                                                #       Register-PSSessionConfiguration; Update-Help -Scope AllUsers; Enable-ExperimentalFeature -Scope AllUsers; Set-ExecutionPolicy -Scope LocalMachine;
+                                                #     - Cannot create or modify the all-users profile scripts $PROFILE.AllUsersAllHosts and $PROFILE.AllUsersCurrentHost.
+                                                #     - Cannot start PS1 by doubleclick because pwsh cannot be associated to PS1 (IS A NO-GO!!!)!
+                                                #   MSIX and MSI common behaviour: All changes to app root folder are blocked.
+                                                [String[]] $additionalOptions = @();
+                                                if( $scope -eq "Machine" ){ # search hardcoded to latest V7.6.X which still has an MSI
+                                                  [String] $latestVersionOf_7_6_X = & winget show --id Microsoft.PowerShell --exact --source winget --versions |
+                                                    Where-Object { $_.Trim() -match '^7\.6\.\d+(\.\d+)?$' } | ForEach-Object { [version]$_.Trim() } |
+                                                    Sort-Object -Descending | Select-Object -First 1; # Example: "7.6.11.0"
+                                                    $additionalOptions = @( "--version", $latestVersionOf_7_6_X, "--installer-type", "wix" );
+                                                  # Currently we not evaluate $updateAvailable.
+                                                  # Alternative if 7.6 or lower is installed then:
+                                                  #   winget pin add --id Microsoft.PowerShell --exact --version "7.6.*";
+                                                  #   winget upgrade --id Microsoft.PowerShell --exact --installer-type wix --scope machine;
+                                                  #   winget pin list;
+                                                  #   winget pin remove --id Microsoft.PowerShell --exact;
+                                                }else{
+                                                  [Boolean] $updateAvailable = ToolWingetInstallOrUpdPwshAvailable $scope;
+                                                  OutProgress "Install or update powershell V7.x IsNewerVersionAvailable=$updateAvailable. ";
+                                                  if( -not $updateAvailable ){ OutProgress "Ok, nothing done because is up to date. "; return; }
+                                                  OutProgress "Update is available so install or update PS7 to newest version, which will kill all existing pwsh sessions. ";
+                                                  OutProgress "Waiting 20 seconds before starting, use ctrl-c to abort.";
+                                                  ProcessSleepSec 20;
+                                                }
+                                                ToolWingetInstallPackage "Microsoft.Powershell" -scope $scope -additionalOptions $additionalOptions;
+                                                  # PS7 (alternative: option for enabling MS-Updates for this package: --override '/quiet USE_MU=1')
+                                                  # & WinGet "install" "--silent" "--verbose" "--disable-interactivity" "--accept-source-agreements" "--source" "winget" "--id" "Microsoft.Powershell" "--scope" $scope --version "" "--installer-type" "wix" ;
+                                                  # For future use:
+                                                  #   function WaitUntilAllOtherPwshAreClosed { # Note: the $PID should be evaluated at runtime latest.
+                                                  #     [String] $command = 'do { $sessions = Get-Process -Name pwsh | Where-Object Id -ne $PID; if($sessions){ $sessions | Wait-Process -ErrorAction SilentlyContinue; } } while ($sessions); Write-Host "All other PowerShell sessions have exited.";';
+                                                  #     Start-Process pwsh -ArgumentList @("-NoProfile", "-NoExit", "-Command", $command ); # alternative: "-NonInteractive"
+                                                  #     Write-Host "Waiting for all PowerShell sessions to exit.";
+                                                  #     Start-Process winget -ArgumentList 'upgrade --id Microsoft.PowerShell --exact --silent' '@ Start-Process pwsh -WindowStyle Hidden -ArgumentList @('-NoProfile', '-NonInteractive', '-Command', $command );
+                                                  #     Write-Host "PowerShell upgrade scheduled after all sessions exit.";
+                                                  #   } WaitUntilAllOtherPwshAreClosed;
+                                              }
 function ToolWingetListInstalledPackages      (){
-                                                # call the tool "winget" to list installed packages
+                                                # Is calling the tool "winget" to list installed packages.
                                                 OutProgress "List of installed packages of scope [User,$(switch(ProcessIsRunningInElevatedAdminMode){($true){''}($false){'but not '}})Machine]: ";
                                                 [String[]] $out1 = & WinGet list --disable-interactivity --accept-source-agreements --scope User *>&1 |
                                                   ForEach-Object{ ToolWinGetCleanLine $_; } | Where-Object{ $_ -ne "" }; AssertRcIsOk $out1;
@@ -2934,9 +2980,6 @@ function ToolWingetListInstalledPackages      (){
                                                 $out2         | Where-Object{ $_ -ne "" } | Select-Object -First 1 | ForEach-Object{ OutProgress $_ 2; };
                                                 OutProgress "$('-'*$len)-------- " 2;
                                                 (($out1 | Select-Object -Skip 2) + ($out2 | Select-Object -Skip 2)) | Sort-Object | Where-Object{ $_ -ne "" } | ForEach-Object{ OutProgress $_ 2; };
-                                                # Example: Es wurde kein anwendbares Upgrade gefunden.
-                                                # Example: In einer konfigurierten Quelle ist eine neuere Paketversion verfügbar, die jedoch nicht auf Ihr System oder Ihre Anforderungen zutrifft.
-                                                # Example: Es wurde eine neuere Version gefunden, die Installationstechnologie unterscheidet sich jedoch von der aktuellen installierten Version. Deinstallieren Sie das Paket, und installieren Sie die neuere Version.
                                               }
 function ToolWingetListUpgradablePackages     ( [String] $scope = "Auto" ){
                                                 # Note: for evaluated scope=Machine it also performs scope=User.
@@ -2998,8 +3041,9 @@ function ToolWingetInstallPackage             ( [String] $idAndOptionalBlankSepV
                                                 # Scope is one of: "User", "Machine", "Auto" (depends on elevated admin mode, then option is not specified on commandline
                                                 #                                       because some installers will fail when User or Machine is specified as example Microsoft.DotNet.Runtime.6).
                                                 # If we get a message that install fails because install-technology changed then immediate an uninstall and install will be done.
-                                                # If canRetry and install-result is not up-to-date then it tries an uninstall and again an install.
+                                                # If canRetry and install-result is not up-to-date then it tries an uninstall and then an install again.
                                                 # additionalOptions : example: @( "--location", "C:\MyWorkspace\GameClientStorage\BattleNet" );
+                                                #
                                                 $idAndOptionalBlankSepVersion = $idAndOptionalBlankSepVersion.Trim();
                                                 Assert (@("User","Machine","Auto") -contains $scope);
                                                 [Boolean] $isElevated = ProcessIsRunningInElevatedAdminMode;
@@ -3019,38 +3063,48 @@ function ToolWingetInstallPackage             ( [String] $idAndOptionalBlankSepV
                                                 if( $scope -ne "Auto" ){ $arguments += @("--scope", $scope); }
                                                 $additionalOptions | Where-Object{ $_ -ne "" } | ForEach-Object{ $arguments += $_; };
                                                 OutProgress "  & WinGet $(StringArrayDblQuoteItems $arguments) ; # isElevated=$isElevated ";
+                                                # In case for debugging we would have to use --verbose-logs and afterwards run  winget --info  to get location of the logfiles.
                                                 [String[]] $out = & WinGet $arguments *>&1 | ForEach-Object{ ToolWinGetCleanLine $_; } | Where-Object{ $_ -ne "" };
-                                                [Int32] $rc = ScriptGetAndClearLastRc; # Example: OperationStopped: Last operation failed [ExitCode=-1978335189]. For the reason see the previous output. Is up to date.
-                                                $out | ForEach-Object{ OutProgress $_ 2; };
+                                                [Int32] $rc = ScriptGetAndClearLastRc;
+                                                  # Example: OperationStopped: Last operation failed [ExitCode=-1978335189]. For the reason see the previous output. Is up to date.
+                                                  # rc see: https://github.com/microsoft/winget-cli/blob/master/doc/windows/package-manager/winget/returnCodes.md
+                                                  #   0           = Success
+                                                  #   -1978335189 = 0x8A15002B = APPINSTALLER_CLI_ERROR_UPDATE_NOT_APPLICABLE Updated or is-up-to-date (no applicable update available).
+                                                  #   -1978335230 = 0x8A150002 = Invalid command-line arguments
+                                                  #   -1978335216 = 0x8A150010 = No compatible installer
+                                                  #   -1978335215 = 0x8A150011 = Installer hash mismatch
+                                                  #   -1978335214 = 0x8A150012 = Source does not exist
+                                                  #   -1978335212 = 0x8A150014 = No packages found                             (comes together with UNKNOWN_PACKAGE_ID_NOT_FOUND)
+                                                  #   -1978335210 = 0x8A150016 = Multiple matching packages
+                                                  #   -1978335209 = 0x8A150017 = No matching manifest
+                                                  #   -1978335189 = 0x8A15002B = No applicable update
+                                                  #   -1978334975 = 0x8A150101 = Application currently running
+                                                  #   -1978334967 = 0x8A150109 = Reboot required to finish installation
+                                                  #   -1978334966 = 0x8A15010A = Reboot required before retrying installation
+                                                  #   -1978334964 = 0x8A15010C = Installation cancelled by user
+                                                $out | ForEach-Object{ if( (ToolWinGetOutputIndicatesWarning $out) ){ OutWarning $_; }else{ OutProgress $_ 2; } };
                                                 if( ToolWinGetOutputIndicatesReinstall $out ){
-                                                  OutProgress "Output message indicated that install-technology changed and so immediate perform an uninstall and install again. ";
+                                                  OutProgress "Output message indicated that we should perform an uninstall first. ";
                                                   ToolWingetUninstallPackage $idAndOptionalBlankSepVersion $source $scope;
                                                   OutProgress "  & WinGet $(StringArrayDblQuoteItems $arguments) ; # isElevated=$isElevated ";
                                                   $out = & WinGet $arguments *>&1 | ForEach-Object{ ToolWinGetCleanLine $_; } | Where-Object{ $_ -ne "" };
+                                                  $rc = ScriptGetAndClearLastRc;
+                                                  $out | ForEach-Object{ if( (ToolWinGetOutputIndicatesWarning $out) ){ OutWarning $_; }else{ OutProgress $_ 2; } };
                                                 }
-                                                $rc = ScriptGetAndClearLastRc;
-                                                if( $rc -ne -1978335189 -and $rc -ne 0 ){ # Is up to date.
-                                                  OutProgress "rc=$rc; Program is not up-to-date. Retry=$canRetry; " 2;
+                                                if( -not ($rc -in @(0, -1978335189)) ){ # Is not up to date.
+                                                  OutProgress "rc=$rc; Program is not up-to-date. Retry=$canRetry; Ignored and do a retry. " 2;
                                                   if( $canRetry ){
+                                                    OutProgress "rc=$rc; Program is not up-to-date. Retry=$canRetry; " 2;
                                                     if( $id -eq "Microsoft.OpenJDK.21" ){ ProcessSleepSec 30; } # 2025-06: With "Microsoft.OpenJDK.21 21.0.7.6" we got problem as cannot uninstall because already uninstalled, so we wait now 30 sec.
                                                     if( $id -eq "Discord.Discord"      ){ ProcessSleepSec 20; } # 2025-08: version 1.0.9205: we got problem as cannot uninstall because Installation fehlgeschlagen mit Exitcode: 3221225477. rc=-1978335226; so we wait now 20 sec.
                                                     ToolWingetUninstallPackage $idAndOptionalBlankSepVersion $source $scope;
                                                     if( $id -eq "Microsoft.OpenJDK.21" ){ ProcessSleepSec 30; } # see wait before uninstall
                                                     ToolWingetInstallPackage   $idAndOptionalBlankSepVersion $source $false $scope $additionalOptions;
+                                                  }else{
+                                                    OutWarning "rc=$rc; Program is not up-to-date. Retry=$canRetry; " 2;
                                                   }
                                                 }
-                                                # 2025-02: winget install $id;
-                                                #            Es wurde bereits ein vorhandenes Paket gefunden. Es wird versucht, das installierte Paket zu aktualisieren...
-                                                #            Es wurde kein anwendbares Upgrade gefunden.
-                                                #            In einer konfigurierten Quelle ist eine neuere Paketversion verfügbar, die jedoch nicht auf Ihr System oder Ihre Anforderungen zutrifft.
-                                                #          Solution which worked: winget uninstall $id; winget install $id;
-                                                # 2025-02: winget install $id;
-                                                #            Es wurde kein anwendbares Upgrade gefunden.
-                                                #            In einer konfigurierten Quelle ist eine neuere Paketversion verfügbar,
-                                                #            die jedoch nicht auf Ihr System oder Ihre Anforderungen zutrifft.
-                                                #          Solution which worked: winget uninstall $id; winget install $id;
                                                 # 2025-02: "Disc"       : rc=-1978334956: Das Paket kann nicht mit winget aktualisiert werden. Verwenden Sie die vom Herausgeber bereitgestellte Methode zum Aktualisieren dieses Pakets.
-                                                # 2025-02: "MsPs"       : Es wurde eine neuere Version gefunden, die Installationstechnologie unterscheidet sich jedoch von der aktuellen installierten Version. Deinstallieren Sie das Paket, und installieren Sie die neuere Version.
                                                 # 2025-02: "BlBaNet"    : rc=-1978335137:
                                                 # 2025-06: "GIM"        : rc=-1978335212: Es wurde kein Paket gefunden, das den Eingabekriterien entspricht.
                                                 # 2025-06: "MsSQLSvMaSt": rc=-1978335216: Es wurde kein anwendbarer Installer gefunden. Weitere Informationen finden Sie in den Protokollen.
