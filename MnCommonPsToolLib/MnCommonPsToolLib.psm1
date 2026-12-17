@@ -2632,12 +2632,19 @@ function GitBuildLocalDirFromUrl              ( [String] $tarRootDir, [String] $
                                                 FsEntryAssertHasTrailingDirSep $tarRootDir;
                                                 if( -not $urlAndOptionalBranch.StartsWith("http") ){ throw [Exception] "Expected it begins with http for urlAndOptionalBranch=`"$urlAndOptionalBranch`"."; }
                                                 return [String] (FsEntryMakeTrailingDirSep (Join-Path $tarRootDir (([System.Uri]$urlAndOptionalBranch).AbsolutePath+([System.Uri]$urlAndOptionalBranch).Fragment))); }
-function GitShowUrl                           ( [String] $repoDir ){
-                                                # Example: return "https://github.com/mniederw/MnCommonPsToolLib"
+function GitShowUrl                           ( [String] $repoDir, [Boolean] $appendBranchIfNotDefault = $false, [Boolean] $appendBranchIfDefault = $false ){
+                                                # if appendBranchIfNotDefault is true and repo is not the default main branch (main,master) then append a sharp char (#) and the branch name.
+                                                # if appendBranchIfDefault    is true and repo is     the default main branch (main,master) then append a sharp char (#) and the branch name.
+                                                # Example returns: "https://github.com/mniederw/MnCommonPsToolLib", "https://github.com/mniederw/MnCommonPsToolLib#trunk".
                                                 AssertNotEmpty $repoDir "repoDir";
                                                 FsEntryAssertHasTrailingDirSep $repoDir;
                                                 $repoDir = FsEntryGetAbsolutePath $repoDir;
                                                 [String] $out = (& "git" "--git-dir=$repoDir/.git" "config" "remote.origin.url"); AssertRcIsOk $out;
+                                                if( $appendBranchIfNotDefault ){
+                                                  [String] $branch = (GitShowBranch $repoDir); # ex: "trunk", "main"
+                                                  if( -not $appendBranchIfDefault -and $branch -eq (GitShowBranch $repoDir $true) ){ $branch = ""; }
+                                                  if( $branch -ne "" ){ $out += "#" + $branch; }
+                                                }
                                                 return [String] $out; }
 function GitShowRemoteName                    ( [String] $repoDir ){
                                                 # Example: return "origin"
@@ -2656,15 +2663,15 @@ function GitShowRepo                          ( [String] $repoDir ){ # return ow
                                                 Assert ($url.StartsWith($githubUrl)) "Expected $url starts with $githubUrl";
                                                 return [String] (StringRemoveLeft $url $githubUrl); }
 function GitShowBranch                        ( [String] $repoDir, [Boolean] $getDefault = $false ){
-                                                # return current branch (example: "trunk"). Returns empty if branch is detached.
-                                                # If getDefault is specified then it returns in general main or master.
+                                                # return current branch (example: "trunk", "main"). Returns empty if branch is detached.
+                                                # If getDefault is specified then it returns the defined default branch name as in general is main or master.
                                                 AssertNotEmpty $repoDir "repoDir";
                                                 FsEntryAssertHasTrailingDirSep $repoDir;
                                                 $repoDir = FsEntryGetAbsolutePath $repoDir;
                                                 if( $getDefault ){
                                                   # for future use: [String] $remote = (GitShowRemoteName $repoDir); # Example: "origin"
                                                   # for future use: if( $remote -eq "" ){ throw [ExcMsg] "Cannot get default branch in repodir=`"$repoDir`" because GitShowRemoteName returned empty string."; }
-                                                  #[String[]] $out = (StringSplitIntoLines (ProcessStart "git" @("-C", (FsEntryRemoveTrailingDirSep $repoDir), "--git-dir=.git", "branch", "--remotes", "--no-color" ) -traceCmd:$false));
+                                                  # [String[]] $out = (StringSplitIntoLines (ProcessStart "git" @("-C", (FsEntryRemoveTrailingDirSep $repoDir), "--git-dir=.git", "branch", "--remotes", "--no-color" ) -traceCmd:$false));
                                                   [String[]] $out = @()+(& "git" "-C" $repoDir "--git-dir=.git" "branch" "--remotes" "--no-color"); AssertRcIsOk;
                                                   [String] $pattern0 = "  origin/"; # if we created a new repo with a commit then it seams it does not yet have a head.
                                                   [String] $pattern = "  origin/HEAD -> origin/";
