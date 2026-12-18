@@ -907,7 +907,7 @@ function MountPointCreate                     ( [String] $drive, [String] $mount
                                                 [String] $mnt = FsEntryRemoveTrailingDirSep $mountPoint;
                                                 [String] $us = CredentialGetUsername $cred $true;
                                                 [String] $pw = CredentialGetPassword $cred;
-                                                [String] $traceInfo = "MountPointCreate drive=$drive mountPoint=$($mountPoint.PadRight(22)) us=$($us.PadRight(12)) pw=*** state=";
+                                                [String] $traceInfo = "MountPointCreate drive=$drive mountPoint=$($mountPoint.PadRight(28)) us=$($us.PadRight(12)) pw=*** state=";
                                                 [Object] $smbMap = MountPointGetByDrive $drive;
                                                 if( $null -ne $smbMap -and (FsEntryPathIsEqual $smbMap.RemotePath $mnt) -and $smbMap.Status -eq "OK" ){
                                                   OutProgress "$($traceInfo)OkNoChange.";

@@ -34,7 +34,7 @@
   }
   HelpInfoURI            = 'https://github.com/mniederw/MnCommonPsToolLib/Readme.txt';
 
-  ModuleVersion          = '7.144';
+  ModuleVersion          = '7.145';
 
   <#
   Releasenotes
@@ -43,6 +43,7 @@
   Major version will reflect breaking changes, minor identifies extensions and third number identifies urgent bugfixes.
   Breaking changes are usually removed deprecated functions or changed behaviours.
 
+  2026-12-17  V7.145 Improve formatting. Extend GitShowUrl. Fix GitShowBranch.
   2026-12-15  V7.144 Add ToolWingetInstallOrUpdPwshAvailable, ToolWingetInstallOrUpdatePwsh. Improve ToolWingetInstallPackage, ToolPackageUninstallForce. Fix ProcessPathVarStringToUnifiedArray.
   2026-11-12  V7.143 Doc.
   2026-10-24  V7.142 Improve doc and trace info.
