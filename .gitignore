@@ -1,16 +1,5 @@
 # .gitignore
 
-# files
-*.tmp
-*.suo
-*.cache
-*.u?.user
-.textClipping
-
-# dirs
-.vs/
-.vscode/
-
 # OS generated files
 .DS_Store
 .DS_Store?
@@ -19,3 +8,47 @@
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# VS Code, see https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+!*.code-workspace
+*.vsix
+
+# files
+*.tmp
+*.suo
+*.cache
+*.u?.user
+.textClipping
+
+# IDE temp dirs
+.vs/
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+[Bb]in/
+
+# Build intermediate
+[Oo]bj/
+node_modules/
+
+# Click-Once dir
+[Pp]ublish/
+
+# User-specific files (MonoDevelop/Xamarin Studio)
+*.userprefs
+
+# Mono auto generated files
+mono_crash.*
+
+# .NET Core
+project.lock.json
+project.fragment.lock.json
+artifacts/
+.artifacts/
